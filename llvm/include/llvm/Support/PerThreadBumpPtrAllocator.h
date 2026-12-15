@@ -72,7 +72,13 @@ public:
     // map lookup and shared_ptr bookkeeping per allocation. Instances here are
     // few and short-lived, so we prefer the O(1) vector index and accept that a
     // thread's Cache only grows with the number of instances created.
-    static LLVM_THREAD_LOCAL std::vector<AllocatorTy *> Cache;
+    // LLVM_THREAD_LOCAL may expand to __thread (e.g. on z/OS), which requires
+    // a trivially destructible type, so keep a per-thread pointer to a lazily
+    // allocated vector instead (intentionally leaked at thread exit).
+    static LLVM_THREAD_LOCAL std::vector<AllocatorTy *> *CachePtr = nullptr;
+    if (LLVM_UNLIKELY(!CachePtr))
+      CachePtr = new std::vector<AllocatorTy *>();
+    std::vector<AllocatorTy *> &Cache = *CachePtr;
     if (LLVM_UNLIKELY(Cache.size() <= Id))
       Cache.resize(Id + 1);
     AllocatorTy *&A = Cache[Id];
