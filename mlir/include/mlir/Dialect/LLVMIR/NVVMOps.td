@@ -659,7 +659,7 @@ def NVVM_MBarrierInitOp : NVVM_PTXBuilder_Op<"mbarrier.init">,
       underlying address must be within the shared::cta memory space; otherwise
       the behavior is undefined.
     - `count`: Integer specifying the number of threads that will participate in barrier
-      synchronization. Must be in the range [1, 2²⁰ - 1].
+      synchronization. Must be in the range [1, 2^20 - 1].
     - `predicate`: Optional predicate for conditional execution.
 
     [For more information, see PTX ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#parallel-synchronization-and-communication-instructions-mbarrier-init)
